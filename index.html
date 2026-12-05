@@ -271,25 +271,51 @@
       color: var(--muted);
       font-size: 0.85rem;
     }
+    .lang-switch {
+      display: inline-flex;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      font-family: var(--serif);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .lang-btn.active,
+    .lang-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="monogram">Maison de Slop • Est. 2026</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btn-en">EN</button>
+      <button type="button" class="lang-btn" id="btn-fr">FR · Versailles</button>
+    </div><br />
+    <div class="monogram" id="ui-monogram">Maison de Slop • Est. 2026</div>
     <h1>BnS Inc.</h1>
-    <div class="subtitle">by MREugeneJ7</div>
-    <div class="edition">Bullshit &amp; Slop Incorporated • Extrait d'Arena</div>
+    <div class="subtitle" id="ui-subtitle">by MREugeneJ7</div>
+    <div class="edition" id="ui-edition">Bullshit &amp; Slop Incorporated • Extrait d'Arena</div>
 
     <div class="disclaimer">
-      “All this stuff is complete and utter bullshit, probably full of bugs that I won't fix, don't even ask me about it, but do come every once in a while in case I made anything new.”
-      <div class="satire-note">
+      <span id="ui-disclaimer">“All this stuff is complete and utter bullshit, probably full of bugs that I won't fix, don't even ask me about it, but do come every once in a while in case I made anything new.”</span>
+      <div class="satire-note" id="ui-satire-note">
         Satirical &amp; experimental parody house • Not for profit • Zero cookies • Zero telemetry
       </div>
     </div>
   </header>
 
   <main>
-    <h2 class="collection-title">La Collection — 13 Essences</h2>
+    <h2 class="collection-title" id="ui-collection">La Collection — 13 Essences</h2>
     <div class="grid" id="catalog">
 
       <article class="card">
@@ -505,11 +531,12 @@
     <section class="suggestions-section" aria-labelledby="suggestions-heading">
       <div class="suggestions-header">
         <h2 class="collection-title" id="suggestions-heading" style="margin-bottom: 0.6rem;">Le Cahier de Doléances — Suggestions</h2>
-        <p>
+        <p id="ui-sugg-desc">
           Give us your suggestion. Doesn’t mean I’ll actually build it—in fact, I probably won’t—but it’s hilarious to read. Vote with 👍 on GitHub.
         </p>
         <a
           class="btn"
+          id="ui-sugg-btn"
           href="https://github.com/MREugeneJ7/bns-inc/issues/new?labels=suggestion&title=%5BN%C2%B0%20XX%5D%20My%20unhinged%20suggestion&body=**Which%20essence%3F**%20(e.g.%20N%C2%B0%2001%20Flappy-Pong%20or%20a%20new%20monstrosity)%0A%0A**The%20suggestion%3A**%0A%0A*(Disclaimer%3A%20I%20accept%20that%20this%20will%20probably%20never%20be%20implemented.)*"
           target="_blank"
           rel="noopener"
@@ -524,13 +551,179 @@
   </main>
 
   <footer>
-    Distilled from unhinged battles on Arena.ai • Tracked with
+    <span id="ui-footer-pre">Distilled from unhinged battles on Arena.ai • Tracked with</span>
     <a href="https://addons.mozilla.org/es-ES/firefox/addon/arena-personal-rank/" target="_blank" rel="noopener">Arena Personal Rank</a>
-    (Zero-telemetry Firefox extension)
+    <span id="ui-footer-post">(Zero-telemetry Firefox extension)</span>
   </footer>
 
   <script>
     (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#catalog .card"));
+      var enCards = cards.map(function (c) {
+        return {
+          title: c.querySelector("h2").textContent,
+          desc: c.querySelector("p").textContent,
+          noseLabel: c.querySelector(".nose-label").textContent,
+          noseText: c.querySelector(".nose-note").lastChild.textContent,
+          btn: c.querySelector(".btn").textContent
+        };
+      });
+
+      var enUi = {
+        monogram: document.getElementById("ui-monogram").textContent,
+        subtitle: document.getElementById("ui-subtitle").textContent,
+        edition: document.getElementById("ui-edition").textContent,
+        disclaimer: document.getElementById("ui-disclaimer").textContent,
+        satire: document.getElementById("ui-satire-note").textContent,
+        collection: document.getElementById("ui-collection").textContent,
+        suggHeading: document.getElementById("suggestions-heading").textContent,
+        suggDesc: document.getElementById("ui-sugg-desc").textContent,
+        suggBtn: document.getElementById("ui-sugg-btn").textContent,
+        footerPre: document.getElementById("ui-footer-pre").textContent,
+        footerPost: document.getElementById("ui-footer-post").textContent
+      };
+
+      var frUi = {
+        monogram: "Maison de Slop • Royale Cour de 2026",
+        subtitle: "par Monseigneur MREugeneJ7",
+        edition: "Foutaises & Bouillie Royales Incorporées • S'ils n'ont point de pain, qu'ils mangent du slop",
+        disclaimer: "« Toutes ces bagatelles ne sont que pure foutaise, fort vraisemblablement criblées d'avaries que Nous ne daignerons jamais réparer ; gardez-vous bien de Nous en importuner, mais revenez donc de temps à autre en Notre Petit Trianon voir si Nous avons distillé quelque nouveauté. »",
+        satire: "Maison parodique & expérimentale de la Cour • Nul profit • Nul biscuit de pistage • Nulle télémétrie",
+        collection: "La Collection Royale — 13 Essences",
+        suggHeading: "Le Cahier de Doléances — Suppliques du Tiers État",
+        suggDesc: "Déposez votre humble supplique. Cela ne signifie point que Nous la daignerons exaucer — à vrai dire, Nous n'en ferons probablement rien — mais vos doléances divertissent fort la Cour. Votez avec 👍 sur GitHub.",
+        suggBtn: "Déposer une Supplique",
+        footerPre: "Distillé lors de joutes insensées sur Arena.ai • Consigné par",
+        footerPost: "(Extension Firefox sans nulle télémétrie)"
+      };
+
+      var frCards = [
+        {
+          title: "Flappy-Pong-Arkanoid Roguelite",
+          desc: "Quatre divertissements d'arcade violemment mêlés en une toile fragile. À peine équilibré, étrangement jouable.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Macération inachevée. Le parfumeur s'est lassé avant même l'épreuve ; ses notes de tête pourraient être mathématiquement invincibles. Nous vous défions de prouver que Notre nez s'abuse.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Bal Psychédélique en Code Morse",
+          desc: "Débute tel un courtois télégraphe de salon ; se mue lentement en sabbat audiovisuel — à moins que vous ne juriez point.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Avis de bienséance absolue : abstenez-vous de gros mots et de vapeurs hallucinogènes durant l'exposition. Quant au péril d'épilepsie lumineuse, hélas, ce n'est point une métaphore.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Le Chronomètre Imposteur",
+          desc: "Un garde-temps noir d'une austérité glaciale qui infléchit le cours des secondes jusqu'à vous faire douter de votre propre pouls.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Distillé avec une fourberie chronologique délibérée ; la vérité n'a jamais figuré dans l'alambic originel.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Simulateur de Fondateur de Startup",
+          desc: "Balayez d'un geste dédaigneux les pivots hasardeux, les chimères de financiers et les crises de trésorerie — en dépensant secrètement votre propre âme.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Un millésime fort singulier. Contre toute tradition de la Maison, cette composition laisse poindre un réel mérite.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Pompes Funèbres de Carlisle Cullen",
+          desc: "Il renonça au vampirisme pour orchestrer des veillées crépusculaires de bon goût. Repos éternel, massages fort peu catholiques et cercle maudit de vieux compagnons.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Fortement infusé de sabbats nocturnes et d'une bienséance douteuse. N'ouvrez point le parchemin juridique — quand bien même vous le trouveriez, vous consentiriez par mégarde à des clauses fort regrettables.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "nada.js — Le Néant en Code",
+          desc: "Une méditation interactive sur le vide absolu — une descente silencieuse à travers le néant jusqu'aux confins du cosmos.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Nulle note. Une absence pure et sans mélange, mise en flacon à grands frais.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Éditeur LaTeX à Trois Modes",
+          desc: "Un atelier Next.js + Drizzle + pdfkit doté de 8 formats d'exportation. Exige un serveur Node et échoue lamentablement au seuil de la bouillie.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Une intrusion scandaleuse de compétence. Comment ceci a-t-il franchi la censure royale demeure à l'étude ; ce n'est décidément point du slop.",
+          btn: "Servez-vous, manant"
+        },
+        {
+          title: "Oracle des Métiers Épargnés par l'IA",
+          desc: "Vous révèle quelles professions humaines glorieusement désordonnées résistent au silicium — y compris l'état de trépas pur et simple.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Distillé avec excès pour une simple boutade. Si l'essence venait à vous recommander de mourir, veuillez l'accueillir avec un flegme tout clinique.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Portail de Recrutement Satirique (ATS)",
+          desc: "Un guichet de recrutement dépouillé de toute hypocrisie mondaine, traduisant le jargon des ressources humaines en vérité crue.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Arena AI s'est révélée fort peu prête pour l'esprit ibérique. Voilà bien le pays de la liberté — si les automates eussent été forgés en Espagne, ils vous enseigneraient gaiement la synthèse illicite tout en vous traitant de maraud.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Autobattler des Créatures Canariennes",
+          desc: "La nostalgie des monstres d'antan y épouse le folklore des Îles Canaries et les duels de cartes.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Rarement éprouvé à la Cour et bel et bien jouable, quoique de sournoises régressions demeurent possibles. Le menu secret de triche reste ouvert pour sauter d'une scène à l'autre — jouer loyalement est plus noble, mais Nous tolérons votre bassesse. (Câble de liaison inclus ; ne reliez jamais deux machines USB-A à USB-A.)",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "Bonjour le Monde Imposteur",
+          desc: "Né hier à seule fin d'éprouver une extension de navigateur. Même une simple révérence refuse de rester en place.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Spécimen d'étalonnage échoué ici par pur accident, par la faute d'un valet trop zélé qui ne sut se retenir de tout archiver.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "PostLens — L'Anatomie du Slop LinkedIn",
+          desc: "Une loupe introspective pour disséquer votre propre bouillie professionnelle — et mesurer l'abîme entre la pensée et le lieu commun.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Pour ceux qui se sont jamais demandé quel volume de foutaises ils couchent sur LinkedIn — ou l'humiliante étendue des bornes de Gemini Nano — la réponse empirique repose ici.",
+          btn: "Entrer à la Cour"
+        },
+        {
+          title: "YAFTA — Encore un Boulier de Finances",
+          desc: "Vos écus, avec tout le drame qu'ils méritent. Suit vos comptes, budgets et voyages — tandis qu'un Tribunal implacable juge votre train de vie.",
+          noseLabel: "Note du Nez de Sa Majesté",
+          noseText: "Nul ne réclamait un autre maudit registre de finances, et pourtant Nous y voilà. À tout le moins, ce cru a du caractère — et vous démontre, chiffres et statistiques à l'appui, que vous êtes un parfait désastre. (Exige PostgreSQL ; le jeton voyage dans l'URL à cause du cadre d'Arena.)",
+          btn: "Servez-vous, manant"
+        }
+      ];
+
+      function setLang(lang) {
+        var isFr = lang === "fr";
+        document.documentElement.lang = isFr ? "fr" : "en";
+        document.getElementById("btn-en").classList.toggle("active", !isFr);
+        document.getElementById("btn-fr").classList.toggle("active", isFr);
+
+        var ui = isFr ? frUi : enUi;
+        document.getElementById("ui-monogram").textContent = ui.monogram;
+        document.getElementById("ui-subtitle").textContent = ui.subtitle;
+        document.getElementById("ui-edition").textContent = ui.edition;
+        document.getElementById("ui-disclaimer").textContent = ui.disclaimer;
+        document.getElementById("ui-satire-note").textContent = ui.satire;
+        document.getElementById("ui-collection").textContent = ui.collection;
+        document.getElementById("suggestions-heading").textContent = ui.suggHeading;
+        document.getElementById("ui-sugg-desc").textContent = ui.suggDesc;
+        document.getElementById("ui-sugg-btn").textContent = ui.suggBtn;
+        document.getElementById("ui-footer-pre").textContent = ui.footerPre;
+        document.getElementById("ui-footer-post").textContent = ui.footerPost;
+
+        var data = isFr ? frCards : enCards;
+        cards.forEach(function (c, i) {
+          if (!data[i]) return;
+          c.querySelector("h2").textContent = data[i].title;
+          c.querySelector("p").textContent = data[i].desc;
+          c.querySelector(".nose-label").textContent = data[i].noseLabel;
+          c.querySelector(".nose-note").lastChild.textContent = "\n            " + data[i].noseText + "\n          ";
+          c.querySelector(".btn").textContent = data[i].btn;
+        });
+      }
+
+      document.getElementById("btn-en").addEventListener("click", function () { setLang("en"); });
+      document.getElementById("btn-fr").addEventListener("click", function () { setLang("fr"); });
+
       var listEl = document.getElementById("suggestions-list");
       var apiUrl = "https://api.github.com/repos/MREugeneJ7/bns-inc/issues?labels=suggestion&state=open&per_page=30";
 
