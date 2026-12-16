@@ -1,0 +1,7 @@
+repo: rad:z6TA5VYjHtofdcrtWTFWFya9fYeD (sillybot)
+commit: ff8ca674400629cf00df9439525fdb8d466f7841
+files:
+  - stage5/sillyos/build/sillyos.elf (ELF32 Multiboot1 wrapper created by objcopy -O elf32-i386 from sillyos64.elf; identical 271216-byte .text containing 32-bit boot_stub.s + 64-bit freestanding kernel)
+  - stage5/sillyos/build/initrd.tar  (USTAR archive containing bin/sillysh, bin/sillyc, examples/hello.silly, and stage5/compiler/*.silly)
+52e3f355353e1175379125a293e6854211fbfbdec2f132e52f71d82c609bbe90  vendor/sillyos/sillyos.elf
+d15a805845c7b836466d6b027a0e0cd73019fddc3ad78f61fd36db18902791b4  vendor/sillyos/initrd.tar

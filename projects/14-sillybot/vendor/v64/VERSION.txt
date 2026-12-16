@@ -1,0 +1,8 @@
+upstream: https://github.com/speedyHKjournalist/v64
+commit: 0937c5bde65f49e890de740040a76f2d5d80faea
+date: 2026-12-06T01:32:33Z
+license: BSD-2-Clause (see LICENSE)
+source: https://v64-2ys.pages.dev/build/ (GitHub Actions Pages run for 0937c5bde65f)
+371631d83d4b329bfceecaa1acb02be56f2587710205a175b2e9e1b21c8b0a2e  vendor/v64/libv86.mjs
+9dc93ba3bc8f95d6cbce54a6990f3ab8ba6468ae0e46d037704bcf0b30239e10  vendor/v64/v86.wasm
+ce8415006ca38dc53bd807323fc01fcfc47e9d3c31b7aad3934636e4408d1984  vendor/v64/v86-bochs-vga.js

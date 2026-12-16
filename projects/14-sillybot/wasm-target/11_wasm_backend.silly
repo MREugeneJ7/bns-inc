@@ -1,0 +1,513 @@
+# =============================================================================
+# Experimental wasm32 target backend (minimal proof-of-concept).
+# Consumes the real frontend AST (astMainHead / astKind / astA / astB) and the
+# real interned string literal pool (rdStrBytes / rdStrOff / rdStrLen).
+#
+# Supported subset:
+#   - Top-level `Silly bot shouts "<string literal>"` (zero or more statements)
+# ABI:
+#   - Imports: env.write(fd: i32, ptr: i32, len: i32) -> i32
+#   - Exports: memory (linear memory, >= 1 page), _start() -> ()
+#   - String literal pool placed in linear memory starting at offset 16.
+#
+# Everything else (classes, methods, imports, variables, arithmetic, GC, files,
+# processes) is rejected with a compile-time diagnostic (exit 1).
+# =============================================================================
+
+Silly bot creates box calls it wmOut
+Silly bot creates box calls it wmSec
+Silly bot creates box calls it wmBody
+Silly bot creates number with 0 calls it wmDest
+Silly bot creates number with 16 calls it wmDataBase
+
+Silly bot learns wmPushByte taking wpbVal
+Silly bot creates number calls it wpbG
+wpbG getsSet wmDest
+wpbG getsCompared 0
+Silly bot does wmPushToOut to wpbVal if wpbG
+wpbG getsSet wmDest
+wpbG getsCompared 1
+Silly bot does wmPushToSec to wpbVal if wpbG
+wpbG getsSet wmDest
+wpbG getsCompared 2
+Silly bot does wmPushToBody to wpbVal if wpbG
+that is all
+
+Silly bot learns wmPushToOut taking wptoV
+wmOut pushes wptoV
+that is all
+
+Silly bot learns wmPushToSec taking wptsV
+wmSec pushes wptsV
+that is all
+
+Silly bot learns wmPushToBody taking wptbV
+wmBody pushes wptbV
+that is all
+
+Silly bot learns wmPushUleb taking wpuVal
+Silly bot creates number calls it wpuCur
+Silly bot creates number calls it wpuByte
+Silly bot creates number calls it wpuCont
+Silly bot creates number calls it wpuMore
+Silly bot creates number calls it wpuDone
+wpuCur getsSet wpuVal
+wpuCont getsSet 1
+Silly bot does wmPushUlebStep while wpuCont
+that is all
+
+Silly bot learns wmPushUlebStep
+wpuByte getsSet wpuCur
+wpuByte getsModulus 128
+wpuCur getsDivided 128
+wpuDone getsSet wpuCur
+wpuDone getsCompared 0
+wpuMore getsSet wpuDone
+wpuMore getsCompared 0
+Silly bot does wmUlebEmitLast if wpuDone
+Silly bot does wmUlebEmitMore if wpuMore
+that is all
+
+Silly bot learns wmUlebEmitLast
+Silly bot does wmPushByte to wpuByte
+wpuCont getsSet 0
+that is all
+
+Silly bot learns wmUlebEmitMore
+wpuByte getsAdded 128
+Silly bot does wmPushByte to wpuByte
+that is all
+
+# Signed LEB128 for non-negative i32 values (e.g. i32.const offsets/lengths).
+# Values whose top 7-bit group has bit 6 set (>= 64) emit an extra 0x00 byte.
+Silly bot learns wmPushSlebPos taking wpsVal
+Silly bot creates number calls it wpsCur
+Silly bot creates number calls it wpsByte
+Silly bot creates number calls it wpsCont
+Silly bot creates number calls it wpsZero
+Silly bot creates number calls it wpsLow
+Silly bot creates number calls it wpsDone
+Silly bot creates number calls it wpsMore
+wpsCur getsSet wpsVal
+wpsCont getsSet 1
+Silly bot does wmPushSlebPosStep while wpsCont
+that is all
+
+Silly bot learns wmPushSlebPosStep
+wpsByte getsSet wpsCur
+wpsByte getsModulus 128
+wpsCur getsDivided 128
+wpsZero getsSet wpsCur
+wpsZero getsCompared 0
+wpsLow getsSet wpsByte
+wpsLow getsLessThan 64
+wpsDone getsSet wpsZero
+wpsDone getsMultiplied wpsLow
+wpsMore getsSet wpsDone
+wpsMore getsCompared 0
+Silly bot does wmSlebEmitLast if wpsDone
+Silly bot does wmSlebEmitMore if wpsMore
+that is all
+
+Silly bot learns wmSlebEmitLast
+Silly bot does wmPushByte to wpsByte
+wpsCont getsSet 0
+that is all
+
+Silly bot learns wmSlebEmitMore
+wpsByte getsAdded 128
+Silly bot does wmPushByte to wpsByte
+that is all
+
+Silly bot learns wmPushName taking wpnStr
+Silly bot creates box calls it wpnChars
+Silly bot creates number calls it wpnLen
+Silly bot creates number calls it wpnI
+Silly bot creates number calls it wpnCont
+Silly bot creates char calls it wpnCh
+Silly bot creates number calls it wpnCode
+wpnChars getsSet wpnStr says chars
+wpnLen getsSet wpnChars says size
+Silly bot does wmPushUleb to wpnLen
+wpnI getsSet 0
+wpnCont getsSet wpnI
+wpnCont getsLessThan wpnLen
+Silly bot does wmPushNameStep while wpnCont
+that is all
+
+Silly bot learns wmPushNameStep
+wpnChars getsAt wpnI into wpnCh
+wpnCode getsSet wpnCh says ascii
+Silly bot does wmPushByte to wpnCode
+wpnI getsAdded 1
+wpnCont getsSet wpnI
+wpnCont getsLessThan wpnLen
+that is all
+
+Silly bot learns wmEmitSection taking wesId
+Silly bot creates number calls it wesLen
+Silly bot creates number calls it wesI
+Silly bot creates number calls it wesCont
+Silly bot creates number calls it wesB
+Silly bot creates box calls it wesFresh
+wmDest getsSet 0
+Silly bot does wmPushByte to wesId
+wesLen getsSet wmSec says size
+Silly bot does wmPushUleb to wesLen
+wesI getsSet 0
+wesCont getsSet wesI
+wesCont getsLessThan wesLen
+Silly bot does wmEmitSectionStep while wesCont
+wmSec getsSet wesFresh
+that is all
+
+Silly bot learns wmEmitSectionStep
+wmSec getsAt wesI into wesB
+wmOut pushes wesB
+wesI getsAdded 1
+wesCont getsSet wesI
+wesCont getsLessThan wesLen
+that is all
+
+Silly bot learns wmCheckNoUserDecls
+Silly bot creates number calls it wcuI
+Silly bot creates number calls it wcuCnt
+Silly bot creates number calls it wcuCont
+Silly bot creates number calls it wcuStd
+Silly bot creates number calls it wcuBad
+Silly bot creates number calls it wcuNoE
+Silly bot creates number calls it wcuMthIdx
+Silly bot creates number calls it wcuImpCnt
+wcuCnt getsSet clsIsStd says size
+wcuI getsSet 0
+wcuCont getsSet wcuI
+wcuCont getsLessThan wcuCnt
+Silly bot does wmCheckClsStep while wcuCont
+wcuNoE getsSet p2ErrFlag
+wcuNoE getsCompared 0
+wcuCnt getsSet gmIsStd says size
+wcuI getsSet 0
+wcuCont getsSet wcuI
+wcuCont getsLessThan wcuCnt
+wcuCont getsMultiplied wcuNoE
+Silly bot does wmCheckGmStep while wcuCont
+wcuNoE getsSet p2ErrFlag
+wcuNoE getsCompared 0
+wcuImpCnt getsSet imVisited says size
+wcuBad getsSet 0
+wcuBad getsLessThan wcuImpCnt
+wcuBad getsMultiplied wcuNoE
+Silly bot does wmFailImport if wcuBad
+that is all
+
+Silly bot learns wmCheckClsStep
+clsIsStd getsAt wcuI into wcuStd
+wcuBad getsSet wcuStd
+wcuBad getsCompared 0
+Silly bot does wmFailUserCls if wcuBad
+wcuI getsAdded 1
+wcuCont getsSet wcuI
+wcuCont getsLessThan wcuCnt
+wcuNoE getsSet p2ErrFlag
+wcuNoE getsCompared 0
+wcuCont getsMultiplied wcuNoE
+that is all
+
+Silly bot learns wmFailUserCls
+wcuBad getsSet 0
+p2ErrLine getsSet 0
+clsNameId getsAt wcuI into p2ErrNameId
+Silly bot does errFailCode to 39
+that is all
+
+Silly bot learns wmCheckGmStep
+gmIsStd getsAt wcuI into wcuStd
+wcuBad getsSet wcuStd
+wcuBad getsCompared 0
+Silly bot does wmFailUserGm if wcuBad
+wcuI getsAdded 1
+wcuCont getsSet wcuI
+wcuCont getsLessThan wcuCnt
+wcuNoE getsSet p2ErrFlag
+wcuNoE getsCompared 0
+wcuCont getsMultiplied wcuNoE
+that is all
+
+Silly bot learns wmFailUserGm
+wcuBad getsSet 0
+p2ErrLine getsSet 0
+gmOrder getsAt wcuI into wcuMthIdx
+mthNameId getsAt wcuMthIdx into p2ErrNameId
+Silly bot does errFailCode to 39
+that is all
+
+Silly bot learns wmFailImport
+wcuBad getsSet 0
+p2ErrLine getsSet 0
+p2ErrNameId getsSet -1
+Silly bot does errFailCode to 39
+that is all
+
+Silly bot learns wmEmitStmt taking wmsIdx
+Silly bot creates number calls it wmsKind
+Silly bot creates number calls it wmsIsShout
+Silly bot creates number calls it wmsNotShout
+astKind getsAt wmsIdx into wmsKind
+wmsIsShout getsSet wmsKind
+wmsIsShout getsCompared 4
+wmsNotShout getsSet wmsIsShout
+wmsNotShout getsCompared 0
+Silly bot does wmEmitShout to wmsIdx if wmsIsShout
+Silly bot does wmFailUnsupportedStmt if wmsNotShout
+that is all
+
+Silly bot learns wmFailUnsupportedStmt
+wmsNotShout getsSet 0
+p2ErrNameId getsSet -1
+Silly bot does errFailCode to 37
+that is all
+
+Silly bot learns wmEmitShout taking wmshIdx
+Silly bot creates number calls it wmshEk
+Silly bot creates number calls it wmshStrId
+Silly bot creates number calls it wmshIsStr
+Silly bot creates number calls it wmshNotStr
+astA getsAt wmshIdx into wmshEk
+astB getsAt wmshIdx into wmshStrId
+wmshIsStr getsSet wmshEk
+wmshIsStr getsCompared 8
+wmshNotStr getsSet wmshIsStr
+wmshNotStr getsCompared 0
+Silly bot does wmEmitShoutStr to wmshStrId if wmshIsStr
+Silly bot does wmFailShoutNonStr if wmshNotStr
+that is all
+
+Silly bot learns wmFailShoutNonStr
+wmshNotStr getsSet 0
+p2ErrNameId getsSet -1
+Silly bot does errFailCode to 38
+that is all
+
+Silly bot learns wmEmitShoutStr taking wmssId
+Silly bot creates number calls it wmssOff
+Silly bot creates number calls it wmssLen
+Silly bot creates number calls it wmssPtr
+rdStrOff getsAt wmssId into wmssOff
+rdStrLen getsAt wmssId into wmssLen
+wmssPtr getsSet wmDataBase
+wmssPtr getsAdded wmssOff
+wmDest getsSet 2
+# i32.const 1 (fd = stdout)
+Silly bot does wmPushByte to 65
+Silly bot does wmPushSlebPos to 1
+# i32.const ptr
+Silly bot does wmPushByte to 65
+Silly bot does wmPushSlebPos to wmssPtr
+# i32.const len
+Silly bot does wmPushByte to 65
+Silly bot does wmPushSlebPos to wmssLen
+# call 0 (env.write)
+Silly bot does wmPushByte to 16
+Silly bot does wmPushUleb to 0
+# drop (discard i32 return value)
+Silly bot does wmPushByte to 26
+that is all
+
+Silly bot learns wmAssembleModule
+Silly bot creates number calls it wmaDataLen
+Silly bot creates number calls it wmaTotal
+Silly bot creates number calls it wmaPages
+Silly bot creates number calls it wmaBodyLen
+Silly bot creates number calls it wmaI
+Silly bot creates number calls it wmaCont
+Silly bot creates number calls it wmaB
+Silly bot creates number calls it wmaHasData
+# Preamble: \0asm, version 1
+wmDest getsSet 0
+Silly bot does wmPushByte to 0
+Silly bot does wmPushByte to 97
+Silly bot does wmPushByte to 115
+Silly bot does wmPushByte to 109
+Silly bot does wmPushByte to 1
+Silly bot does wmPushByte to 0
+Silly bot does wmPushByte to 0
+Silly bot does wmPushByte to 0
+
+# Section 1: Type (0: (i32, i32, i32) -> i32, 1: () -> ())
+wmDest getsSet 1
+Silly bot does wmPushUleb to 2
+Silly bot does wmPushByte to 96
+Silly bot does wmPushUleb to 3
+Silly bot does wmPushByte to 127
+Silly bot does wmPushByte to 127
+Silly bot does wmPushByte to 127
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushByte to 127
+Silly bot does wmPushByte to 96
+Silly bot does wmPushUleb to 0
+Silly bot does wmPushUleb to 0
+Silly bot does wmEmitSection to 1
+
+# Section 2: Import (env.write : func type 0)
+wmDest getsSet 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushName to "env"
+Silly bot does wmPushName to "write"
+Silly bot does wmPushByte to 0
+Silly bot does wmPushUleb to 0
+Silly bot does wmEmitSection to 2
+
+# Section 3: Function (_start : func type 1)
+wmDest getsSet 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmEmitSection to 3
+
+# Section 5: Memory (1+ pages of 64 KiB, covering wmDataBase + rdStrBytes)
+wmaDataLen getsSet rdStrBytes says size
+wmaTotal getsSet wmDataBase
+wmaTotal getsAdded wmaDataLen
+wmaTotal getsAdded 65535
+wmaPages getsSet wmaTotal
+wmaPages getsDivided 65536
+wmDest getsSet 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushByte to 0
+Silly bot does wmPushUleb to wmaPages
+Silly bot does wmEmitSection to 5
+
+# Section 7: Export ("memory" -> mem 0, "_start" -> func 1)
+wmDest getsSet 1
+Silly bot does wmPushUleb to 2
+Silly bot does wmPushName to "memory"
+Silly bot does wmPushByte to 2
+Silly bot does wmPushUleb to 0
+Silly bot does wmPushName to "_start"
+Silly bot does wmPushByte to 0
+Silly bot does wmPushUleb to 1
+Silly bot does wmEmitSection to 7
+
+# Section 10: Code (1 body: 0 locals, wmBody, end)
+wmaBodyLen getsSet wmBody says size
+wmaBodyLen getsAdded 2
+wmDest getsSet 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushUleb to wmaBodyLen
+Silly bot does wmPushByte to 0
+wmaI getsSet 0
+wmaCont getsSet wmaI
+wmaCont getsLessThan wmBody says size
+Silly bot does wmCopyBodyStep while wmaCont
+Silly bot does wmPushByte to 11
+Silly bot does wmEmitSection to 10
+
+# Section 11: Data (active segment at offset wmDataBase with rdStrBytes)
+wmaHasData getsSet 0
+wmaHasData getsLessThan wmaDataLen
+Silly bot does wmEmitDataSection if wmaHasData
+that is all
+
+Silly bot learns wmCopyBodyStep
+wmBody getsAt wmaI into wmaB
+wmSec pushes wmaB
+wmaI getsAdded 1
+wmaCont getsSet wmaI
+wmaCont getsLessThan wmBody says size
+that is all
+
+Silly bot learns wmEmitDataSection
+wmaHasData getsSet 0
+wmDest getsSet 1
+Silly bot does wmPushUleb to 1
+Silly bot does wmPushByte to 0
+Silly bot does wmPushByte to 65
+Silly bot does wmPushSlebPos to wmDataBase
+Silly bot does wmPushByte to 11
+Silly bot does wmPushUleb to wmaDataLen
+wmaI getsSet 0
+wmaCont getsSet wmaI
+wmaCont getsLessThan wmaDataLen
+Silly bot does wmCopyDataStep while wmaCont
+Silly bot does wmEmitSection to 11
+that is all
+
+Silly bot learns wmCopyDataStep
+rdStrBytes getsAt wmaI into wmaB
+wmSec pushes wmaB
+wmaI getsAdded 1
+wmaCont getsSet wmaI
+wmaCont getsLessThan wmaDataLen
+that is all
+
+Silly bot learns wmWriteOutput
+Silly bot creates number calls it wmwLen
+Silly bot creates number calls it wmwI
+Silly bot creates number calls it wmwCont
+Silly bot creates number calls it wmwB
+wmwLen getsSet wmOut says size
+wmwI getsSet 0
+wmwCont getsSet wmwI
+wmwCont getsLessThan wmwLen
+Silly bot does wmWriteOutputStep while wmwCont
+that is all
+
+Silly bot learns wmWriteOutputStep
+wmOut getsAt wmwI into wmwB
+Silly bot does elfEmitByte to wmwB
+wmwI getsAdded 1
+wmwCont getsSet wmwI
+wmwCont getsLessThan wmwLen
+that is all
+
+Silly bot learns wmCloseOutFile
+cliOutFile closes
+that is all
+
+Silly bot learns wasmRunCodegen
+Silly bot creates box calls it wrcFreshOut
+Silly bot creates box calls it wrcFreshSec
+Silly bot creates box calls it wrcFreshBody
+Silly bot creates number calls it wrcS
+Silly bot creates number calls it wrcCont
+Silly bot creates number calls it wrcNoE
+wmOut getsSet wrcFreshOut
+wmSec getsSet wrcFreshSec
+wmBody getsSet wrcFreshBody
+p2CurClsIdx getsSet -1
+p2CurMthIdx getsSet -1
+p2CurMthNameId getsSet -1
+Silly bot does wmCheckNoUserDecls
+wrcS getsSet astMainHead
+wrcCont getsSet wrcS
+wrcCont getsCompared -1
+wrcCont getsCompared 0
+wrcNoE getsSet p2ErrFlag
+wrcNoE getsCompared 0
+wrcCont getsMultiplied wrcNoE
+Silly bot does wmMainStmtStep while wrcCont
+wrcNoE getsSet p2ErrFlag
+wrcNoE getsCompared 0
+Silly bot does wmFinishModule if wrcNoE
+Silly bot does wmCloseOutFile if cliHasOut
+that is all
+
+Silly bot learns wmMainStmtStep
+astLine getsAt wrcS into p2ErrLine
+Silly bot does wmEmitStmt to wrcS
+astNext getsAt wrcS into wrcS
+wrcCont getsSet wrcS
+wrcCont getsCompared -1
+wrcCont getsCompared 0
+wrcNoE getsSet p2ErrFlag
+wrcNoE getsCompared 0
+wrcCont getsMultiplied wrcNoE
+that is all
+
+Silly bot learns wmFinishModule
+wrcNoE getsSet 0
+Silly bot does wmAssembleModule
+Silly bot does wmWriteOutput
+that is all
+
+Silly bot learns class _S5CompilerPart11
+that is all
