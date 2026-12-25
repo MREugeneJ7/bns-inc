@@ -49,4 +49,11 @@ export const stages: Stage[] = [
     compiler: "stage5/compiler_s5.silly",
     summary: "munmap, modo freestanding, procesos, cuppa y SillyOS v0.5 ejecutándose en QEMU.",
   },
+  {
+    id: "6",
+    name: "Sillyboot",
+    status: "Cerrado",
+    compiler: "stage6/compiler_s6.silly",
+    summary: "string compacts (1 B/char), Socket TCP con streaming de File, reminds him of / looks like, reflexión opt-in self is naked (Anatomy / Mirror), when local (AOP vía SillyEventBus) y when kickingTheBucket. Sirve esta propia landing y una Agenda de Contactos CRUD con Silly-JPA.",
+  },
 ];

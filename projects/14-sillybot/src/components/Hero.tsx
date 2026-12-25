@@ -4,7 +4,7 @@ import Icon from "./Icon";
 const meta = [
   { k: "Identificador de repositorio", v: RID },
   { k: "Nombre del repositorio", v: "sillybot" },
-  { k: "Revisión documentada", v: "Stage 5 · ff8ca67" },
+  { k: "Revisión documentada", v: "Stage 6 · Sillyboot" },
   { k: "Objetivo de compilación", v: "ELF64 x86_64 Linux · sin libc" },
 ];
 
